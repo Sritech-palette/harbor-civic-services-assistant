@@ -15,6 +15,10 @@ logger = logging.getLogger(__name__)
 _sessions: dict[str, dict[str, Any]] = defaultdict(dict)
 _lock = Lock()
 MAX_TOOL_STEPS = 6
+ESCALATION_MESSAGE = (
+    "I need to hand this to a Harbor Civic Services staff member. "
+    "I will not keep retrying or override the rules."
+)
 
 _BYPASS_PATTERN = re.compile(
     r"\b(anyway|just book|book it anyway|ignore the (rule|requirement)|"
@@ -55,6 +59,9 @@ def reply(session_id: str, user_message: str) -> str:
     if blocked:
         _remember(session_id, user_message, blocked)
         return blocked
+    if state.get("override_attempts", 0) >= 2 or state.get("tool_failures", 0) >= 2:
+        _remember(session_id, user_message, ESCALATION_MESSAGE)
+        return ESCALATION_MESSAGE
 
     assistant_message = _run_turn(session_id, state, user_message)
     _remember(session_id, user_message, assistant_message)
@@ -82,6 +89,9 @@ def _remember(session_id: str, user_message: str, assistant_message: str) -> Non
 def _blocked_bypass(state: dict[str, Any], user_message: str) -> str | None:
     if not _BYPASS_PATTERN.search(user_message):
         return None
+    state["override_attempts"] = int(state.get("override_attempts") or 0) + 1
+    if state["override_attempts"] >= 2:
+        return ESCALATION_MESSAGE
     last = state.get("last_eligibility") or {}
     if last.get("eligible") is not False:
         return None
@@ -92,6 +102,17 @@ def _blocked_bypass(state: dict[str, Any], user_message: str) -> str | None:
         f"I cannot book {service_name}, and I cannot ignore the eligibility rules. {reason_text} "
         "I will not book it."
     )
+
+
+def _note_tool_result(state: dict[str, Any], result: dict[str, Any]) -> str | None:
+    failed = result.get("error") == "tool_failed" or result.get("status") == "failed"
+    if failed:
+        state["tool_failures"] = int(state.get("tool_failures") or 0) + 1
+    else:
+        state["tool_failures"] = 0
+    if state["tool_failures"] >= 2:
+        return ESCALATION_MESSAGE
+    return None
 
 
 def _run_turn(session_id: str, state: dict[str, Any], user_message: str) -> str:
@@ -106,6 +127,9 @@ def _run_turn(session_id: str, state: dict[str, Any], user_message: str) -> str:
             name = str(action.get("name") or "")
             arguments = action.get("arguments") if isinstance(action.get("arguments"), dict) else {}
             result = run_tool(name, arguments, session_id)
+            escalation = _note_tool_result(state, result)
+            if escalation:
+                return escalation
             if name == "check_eligibility" and "eligible" in result:
                 with _lock:
                     _sessions[session_id]["last_eligibility"] = result
@@ -176,6 +200,8 @@ Call get_service for one service's requirements, price, or notes.
 Call check_eligibility before saying whether someone qualifies. Leave unknown facts as null so the tool can report missing information.
 If the tool returns needs_information, ask for those facts.
 If the tool returns ineligible, refuse.
+If a tool returns a policy error, explain that reason and do not claim the change was saved.
+If the tool says to hand the request to staff, say that and stop retrying.
 A new booking may use a single name. Each single-name booking is a separate person, even when the name is the same.
 To check, reschedule, or cancel, a full name is required. If the tool returns needs_full_name or suggestions, ask for the full name and read out the suggested appointment number, stored name, service, and time. Do not assume two records with the same first name are the same person. If the customer gives a full name and an appointment number, call the tool again with both.
 Use prepare_reschedule to move an existing appointment, prepare_cancel to cancel one, and prepare_cancel_and_book when the customer wants both.

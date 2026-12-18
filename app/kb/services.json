@@ -1,7 +1,7 @@
 {
   "organization": "Harbor Civic Services",
   "currency": "AED",
-  "hours": "Sunday to Thursday, 8:00 AM to 4:00 PM",
+  "hours": "Monday to Friday, 9:00 AM to 6:00 PM, Asia/Dubai (UTC+4)",
   "services": [
     {
       "id": "passport-renewal",

@@ -42,8 +42,12 @@ Short replies such as "Yes" or "No" are handled in Python when a confirmation is
 
 These checks live in Python:
 
-- Appointments cannot start in the past.
-- The desk is open Sunday to Thursday, 8:00 AM to 4:00 PM, UAE time.
+- Appointments cannot start in the past, need 2 hours notice, and cannot be more than 60 days ahead.
+- The desk is open Monday to Friday, 9:00 AM to 6:00 PM, Asia/Dubai (UTC+4), with a 15-minute gap between appointments.
+- Cancel and reschedule are blocked within 24 hours of the start time.
+- Only a booked appointment can change. Cancelled and completed appointments stay closed.
+- A replacement is written before the old appointment is cancelled, inside one database transaction.
+- Eligibility is checked again when the booking is saved. Waive and override flags are rejected.
 - One counter is open, so a booked slot cannot be given to another customer.
 - The same customer cannot hold two overlapping appointments.
 - Eligibility is checked before a booking is prepared. A failed check cannot be waived.
@@ -67,5 +71,5 @@ Edit `app/kb/services.json` to change a service, price, duration, requirement, o
 - Conversation memory is in process memory. A server restart starts a new model session. Saved appointments remain in SQLite.
 - The model can still choose the wrong tool. The backend still refuses an illegal booking.
 - Two people with the same full name are separated by appointment number. There is no phone number or ID field yet.
-- Slot search uses fixed counter hours. It does not model staff leave or public holidays beyond Friday and Saturday.
+- Slot search uses fixed counter hours. It does not model staff leave or public holidays beyond Saturday and Sunday.
 - Cursor Cloud Agents is used here as the model backend. It is slower than a normal chat completion API.

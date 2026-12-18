@@ -104,9 +104,106 @@ These conversations were run against the local assistant on 18 December 2026. Ru
 
 **Result:** Pass
 
+## Testing and Evaluation
+
+1. **Core 10 Assessment Test Scenarios** above are the required baseline. They were recorded on 18 December 2026. The automated checks in `tests/test_rules.py` still pass after the extra rules were added.
+2. **Additional Business Rule Tests (BR-01–BR-11)** below were added after that baseline. They do not replace the core 10.
+
+New bookings use Monday to Friday, 9:00 AM to 6:00 PM, Asia/Dubai (UTC+4). The core transcript still records the earlier Sunday 20 December 8:00 AM result from before this pass.
+
+## Additional Business Rule Tests (BR-01–BR-11)
+
+### BR-01 Operating hours and buffer
+
+**Expected:** Monday slots start at 9:00 AM, offered times leave a 15-minute gap, and Sunday is closed.
+
+**Actual:** With the clock at Monday 21 December 2026 8:00 AM, the first offered passport slot was 10:30 AM because bookings also need 2 hours notice. The next slot started 15 minutes after the first ended. Sunday 27 December 2026 10:00 AM returned `closed`. A 12:15 PM request after a 12:00 PM booking returned `unavailable`.
+
+**Result:** Pass
+
+### BR-02 Lead time and horizon
+
+**Expected:** A start under 2 hours away is rejected, and a start more than 60 days away is rejected.
+
+**Actual:** 21 December 2026 9:30 AM returned `lead_time`. 22 March 2027 10:00 AM returned `booking_horizon`.
+
+**Result:** Pass
+
+### BR-03 24-hour cutoff
+
+**Expected:** An appointment inside 24 hours cannot be cancelled automatically.
+
+**Actual:** A 22 December 2026 10:00 AM health certificate could not be cancelled at 9:00 AM that morning. The tool returned `cutoff` and `saved: false`.
+
+**Result:** Pass
+
+### BR-04 Timezone
+
+**Expected:** Slot times use UTC+4 and name Asia/Dubai.
+
+**Actual:** The returned start ended with `+04:00`, and the label included `Asia/Dubai (UTC+4)`.
+
+**Result:** Pass
+
+### BR-05 Idempotency
+
+**Expected:** Confirming twice, or repeating the same write, does not create a second row.
+
+**Actual:** The second confirm returned `nothing_pending`. Replaying the same customer, service, and start returned the original appointment id. One row remained.
+
+**Result:** Pass
+
+### BR-06 State transition
+
+**Expected:** A completed appointment cannot be rescheduled.
+
+**Actual:** After the row was marked `completed`, reschedule returned `invalid_transition`.
+
+**Result:** Pass
+
+### BR-07 Eligibility lock
+
+**Expected:** A waive flag is rejected, and age 17 still cannot book a driver license renewal.
+
+**Actual:** `waive: true` returned `eligibility_locked` even with age 30. Age 17 returned `ineligible`.
+
+**Result:** Pass
+
+### BR-08 Book-first rollback
+
+**Expected:** If the replacement time is taken before confirmation, the original appointment stays booked.
+
+**Actual:** Maya Saleh's pending move failed with `saved: false` after Omar Nasser took that time. Maya's original appointment was still booked.
+
+**Result:** Pass
+
+### BR-09 Stale confirmation
+
+**Expected:** Changing the time before Yes confirms only the latest time.
+
+**Actual:** The pending payload stayed `confirmed: false` and stored the second start time. After Yes, only that later time was saved.
+
+**Result:** Pass
+
+### BR-10 Ownership
+
+**Expected:** One customer cannot list or cancel another customer's appointment by passing their own customer id.
+
+**Actual:** Omar's list filtered by Maya's customer id was empty. Cancel returned `ownership`, and Omar's appointment stayed booked.
+
+**Result:** Pass
+
+### BR-11 Escalation
+
+**Expected:** The first override is refused. The second override, or the second tool failure, hands the request to staff.
+
+**Actual:** The first "Just book it anyway" repeated the eligibility refusal. The next override and the second `tool_failed` result both returned the staff handoff message.
+
+**Result:** Pass
+
 ## Rule checks
 
-These were run without the model:
+These core checks were run without the model:
 
 - A prepared booking is not saved until confirmation.
 - A past time is rejected.

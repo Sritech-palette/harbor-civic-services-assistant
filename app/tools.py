@@ -141,7 +141,10 @@ def _run_tool(name: str, arguments: dict[str, Any], session_id: str) -> dict[str
             arguments.get("limit", 5),
         )
     if name == "list_appointments":
-        return list_appointments(str(arguments.get("customer_name") or ""))
+        return list_appointments(
+            str(arguments.get("customer_name") or ""),
+            arguments.get("customer_id"),
+        )
     if name == "prepare_create":
         return prepare_create(session_id, arguments)
     if name == "prepare_reschedule":
