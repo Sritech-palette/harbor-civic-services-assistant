@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Harbor Civic Services Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <aside class="sidebar">
+        <p class="eyebrow">Customer assistant</p>
+        <h1>Harbor Civic Services</h1>
+        <p class="lede">Ask about services, eligibility, and appointments. Changes are saved only after you confirm.</p>
+        <div id="status" class="status">Checking assistant status...</div>
+        <h2>Knowledge base</h2>
+        <ul id="service-list" class="service-list"></ul>
+      </aside>
+      <main class="chat">
+        <header class="chat-header">
+          <div>
+            <h2>Service assistant</h2>
+            <p>Looks up services, checks eligibility, and books after confirmation</p>
+          </div>
+          <button id="reset-btn" type="button">New chat</button>
+        </header>
+        <section id="messages" class="messages" aria-live="polite"></section>
+        <form id="chat-form" class="composer">
+          <input
+            id="message-input"
+            name="message"
+            type="text"
+            maxlength="2000"
+            placeholder="What services do you provide, and how much do they cost?"
+            autocomplete="off"
+            required
+          />
+          <button type="submit">Send</button>
+        </form>
+      </main>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

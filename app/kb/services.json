@@ -1,0 +1,101 @@
+{
+  "organization": "Harbor Civic Services",
+  "currency": "AED",
+  "hours": "Sunday to Thursday, 8:00 AM to 4:00 PM",
+  "services": [
+    {
+      "id": "passport-renewal",
+      "name": "Passport Renewal",
+      "description": "Renew an existing passport for customers whose passport is expired or close to expiry.",
+      "price_aed": 150,
+      "duration_minutes": 30,
+      "requirements": [
+        "Current passport",
+        "Valid Emirates ID",
+        "Recent passport-size photograph"
+      ],
+      "eligibility": "Open to all customers. No special eligibility criteria.",
+      "rules": {},
+      "availability": "Weekday counter service. Walk-in or appointment.",
+      "notes": "Standard processing is 5 working days."
+    },
+    {
+      "id": "driver-license-renewal",
+      "name": "Driver License Renewal",
+      "description": "Renew a driver license that is expired or due for renewal.",
+      "price_aed": 200,
+      "duration_minutes": 25,
+      "requirements": [
+        "Existing driver license",
+        "Valid Emirates ID",
+        "Eye test certificate issued within the last 6 months"
+      ],
+      "eligibility": "Customer must be 18 years or older.",
+      "rules": {"min_age": 18},
+      "availability": "Weekday appointments only.",
+      "notes": "A medical fitness note is required if the current license is expired by more than 1 year."
+    },
+    {
+      "id": "business-license-application",
+      "name": "Business License Application",
+      "description": "Apply for a new commercial business license.",
+      "price_aed": 500,
+      "duration_minutes": 45,
+      "requirements": [
+        "Proposed trade name",
+        "Owner Emirates ID",
+        "Proof of business address"
+      ],
+      "eligibility": "Applicant must be a registered resident and at least 21 years old.",
+      "rules": {"min_age": 21, "requires_registered_resident": true},
+      "availability": "Weekday appointments. Limited daily slots.",
+      "notes": "Trade name approval is checked during the appointment."
+    },
+    {
+      "id": "health-certificate",
+      "name": "Health Certificate",
+      "description": "Issue a health certificate for employment, school, or travel use.",
+      "price_aed": 80,
+      "duration_minutes": 20,
+      "requirements": [
+        "Valid Emirates ID",
+        "Completed application form"
+      ],
+      "eligibility": "Open to all customers. No special eligibility criteria.",
+      "rules": {},
+      "availability": "Appointment required.",
+      "notes": "Certificate is issued the same day if the visit is completed before 2:00 PM."
+    },
+    {
+      "id": "update-health-certificate",
+      "name": "Update Health Certificate",
+      "description": "Update details on an existing health certificate.",
+      "price_aed": 10,
+      "duration_minutes": 15,
+      "requirements": [
+        "Existing health certificate",
+        "Valid Emirates ID"
+      ],
+      "eligibility": "Open to the person named on the existing certificate.",
+      "rules": {"requires_named_on_certificate": true},
+      "availability": "Appointment required.",
+      "notes": "Updates are applied the same day if the visit is completed before 2:00 PM."
+    },
+    {
+      "id": "vehicle-registration-renewal",
+      "name": "Vehicle Registration Renewal",
+      "description": "Renew a vehicle registration (Mulkiya) before or after expiry.",
+      "price_aed": 350,
+      "duration_minutes": 30,
+      "requirements": [
+        "Current vehicle registration card",
+        "Valid Emirates ID of the registered owner",
+        "Valid vehicle insurance"
+      ],
+      "eligibility": "Only the registered vehicle owner can complete this service.",
+      "rules": {"requires_registered_owner": true},
+      "availability": "Weekday counter service.",
+      "notes": "Outstanding traffic fines must be cleared before renewal."
+    }
+  ]
+}
