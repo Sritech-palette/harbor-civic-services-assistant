@@ -68,10 +68,10 @@ def test_past_and_closed_times_are_rejected() -> None:
     assert past["error"] == "past_time"
     closed = scheduling.prepare_create(
         "closed-session",
-        {"service": "health certificate", "customer_name": "Lina Haddad", "starts_at": "2026-12-19T08:00:00+04:00"},
+        {"service": "health certificate", "customer_name": "Lina Haddad", "starts_at": "2026-12-20T10:00:00+04:00"},
     )
     assert closed["error"] == "closed"
-    assert scheduling.check_slots("passport renewal", "tomorrow")["count"] == 0
+    assert scheduling.check_slots("passport renewal", "sunday")["count"] == 0
 
 
 def test_same_customer_cannot_overlap_and_slot_is_exclusive() -> None:

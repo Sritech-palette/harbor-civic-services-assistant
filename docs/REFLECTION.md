@@ -1,15 +1,26 @@
 # Development reflection
 
-The assessment asked for an assistant that can answer from a knowledge base, use tools, keep a conversation going, and apply booking rules. I built it in phases so each layer could be checked before the next one started.
+## 1. Technical challenge and how it was resolved
 
-Phase 1 was a web chat grounded on a fixed service list. That made the knowledge base and the "I do not have that information" behavior visible before any booking logic existed.
+The available model key was a Cursor key, not an OpenAI chat key. The official Cursor Python SDK did not run cleanly on this Windows machine: the sync client failed while waiting on a pipe, and the async client could not finish a run. The app now calls the Cursor Cloud Agents REST API from `app/cursor_api.py` with the system SSL context. A follow-up can return HTTP 409 while the previous run is still active, so `follow_up()` retries that busy response.
 
-Phase 2 moved catalog and eligibility behind tools. The model no longer received the whole catalog in the prompt. Missing facts such as age come back from the eligibility tool, and a failed check is refused in code if the customer asks to book anyway.
+## 2. Approach considered and not used
 
-Phase 3 added slots, confirmation, and SQLite. The important rule is that a prepared change is not a saved change. Short yes replies are confirmed in Python so the model cannot announce a booking that was never written. A later bug created a second appointment when the customer asked to move the first one. The fix was to treat a same-service request from the same full name as a reschedule.
+A larger agent framework was considered and not used. The assessment needs the decision loop to be explainable: when the assistant asks, calls a tool, waits for confirmation, or refuses. That loop is in `app/agent.py`, and the booking rules are in `app/scheduling.py`. The official Cursor SDK was also set aside for the chat path after it failed on this machine. The REST client is smaller and is what the running app uses.
 
-The name rule needed a second pass. A single name is enough to book, but two customers named Sara must not share one record. Record lookup now asks for a full name and shows the separate appointments. The customer then identifies the appointment number.
+## 3. Issue found during testing
 
-Cursor Cloud Agents was used because that was the available model key. The official Python SDK did not run cleanly on this Windows machine, so the app calls the REST API directly. That works, but each turn is slower than a normal chat completion.
+A live booking test asked to move an existing passport appointment to Wednesday afternoon. The model called create instead of reschedule, so a second appointment was saved and the first one stayed booked. The fix in `prepare_create()` treats a same-service request from the same full name, when that customer already has one appointment, as a reschedule.
 
-What I would add next is a phone number or ID for customers who share the same full name, saved conversation history across restarts, and a faster chat-completions model for the live demo.
+A later name test showed that a unique customer name would merge two people who both booked as Sara. Customer names are no longer unique. A single-name booking creates a new customer row. Lookup, reschedule, and cancel ask for a full name and list the separate appointments.
+
+On 19 December 2026, `tests/test_rules.py` failed because it used Saturday 19 December 2026 8:00 AM as a closed-day example. By the evening that time was already in the past, so the tool returned `past_time` instead of `closed`. The test now uses Sunday 20 December 2026, which is still closed and still in the future.
+
+## 4. What to change for production
+
+- Save conversation history outside process memory, so a restart does not drop the chat.
+- Add a phone number or ID for customers who share a full name.
+- Use a chat-completions model instead of the Cloud Agents API, which is slower for a live desk.
+- Put the staff handoff on a real queue, with a person who can finish the request.
+- Add authentication before any appointment lookup, and keep API keys only in the server environment.
+- Run the app behind HTTPS and keep SQLite backups. The current database file is local and is not committed.

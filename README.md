@@ -2,6 +2,12 @@
 
 Agentic AI Service Assistant for Harbor Civic Services. The web chat answers from the service knowledge base, checks eligibility, looks up appointment slots, and books, reschedules, or cancels only after the customer confirms.
 
+## Assessment deliverables
+
+- Deliverable B, technical documentation: [docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md)
+- Deliverable C, testing and evaluation: [docs/TESTING.md](docs/TESTING.md)
+- Deliverable D, development reflection: [docs/REFLECTION.md](docs/REFLECTION.md)
+
 ## What it can do
 
 - List the 6 services, prices, requirements, and hours
@@ -110,11 +116,16 @@ t.teardown_module(); print('additional ok')"
 - `app/cursor_api.py` — Cursor Cloud Agents REST client
 - `app/kb/services.json` — service knowledge base
 - `app/static/` — web chat
-- `docs/` — architecture, test scenarios, reflection, and demo notes
+- [docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md) — architecture, decisions, and rules
+- [docs/TESTING.md](docs/TESTING.md) — test scenarios and results
+- [docs/REFLECTION.md](docs/REFLECTION.md) — development reflection
+- `docs/ARCHITECTURE.md`, `docs/TEST_SCENARIOS.md`, and `docs/DEMO.md` — supporting notes
 
 ## Notes
 
 - Hours are Monday to Friday, 9:00 AM to 6:00 PM, Asia/Dubai (UTC+4). A 15-minute gap is required between appointments.
 - A new booking may use a single name. Record lookup, reschedule, and cancel need a full name.
 - Appointment changes are saved only after confirmation.
-- See `docs/ARCHITECTURE.md` for design decisions and limits.
+- Technical design: [docs/TECHNICAL_DOCUMENTATION.md](docs/TECHNICAL_DOCUMENTATION.md)
+- Test scenarios and results: [docs/TESTING.md](docs/TESTING.md)
+- Development reflection: [docs/REFLECTION.md](docs/REFLECTION.md)

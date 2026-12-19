@@ -1,6 +1,6 @@
 # Test scenarios
 
-These conversations were run against the local assistant on 18 December 2026. Rule checks that do not need the model are in `tests/test_rules.py`.
+These conversations were run against the local assistant on 18 December 2026. Rule checks that do not need the model are in `tests/test_rules.py`. The 19 December 2026 re-check, including current hours and booking operations, is in `docs/TESTING.md`.
 
 ## 1. List services and prices
 
