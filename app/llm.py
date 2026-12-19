@@ -1,4 +1,5 @@
 import logging
+import time
 
 from openai import APIError, APITimeoutError, OpenAI
 
@@ -29,18 +30,25 @@ def is_configured() -> bool:
 def complete(messages: list[dict[str, str]]) -> str:
     if active_provider() != "openai_compatible":
         raise LLMConfigError("OpenAI-compatible completion is not the active provider.")
-    return _complete_openai(messages)
+    started = time.perf_counter()
+    try:
+        return _complete_openai(messages)
+    finally:
+        logger.info("OpenAI-compatible LLM call finished in %.2fs", time.perf_counter() - started)
 
 
 def complete_cursor(prompt: str, agent_id: str | None = None) -> tuple[str, str]:
     if active_provider() != "cursor":
         raise LLMConfigError("Cursor is not the active provider.")
+    started = time.perf_counter()
     try:
         if agent_id:
             return agent_id, follow_up(agent_id, prompt)
         return create_agent(prompt)
     except CursorAPIError as exc:
         raise LLMCallError(str(exc)) from exc
+    finally:
+        logger.info("Cursor LLM call finished in %.2fs", time.perf_counter() - started)
 
 
 def _complete_openai(messages: list[dict[str, str]]) -> str:

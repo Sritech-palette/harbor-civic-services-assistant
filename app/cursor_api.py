@@ -61,42 +61,51 @@ def _wait_for_run(agent_id: str, run_id: str) -> str:
 
 
 def create_agent(prompt: str) -> tuple[str, str]:
-    created = _request(
-        "POST",
-        "/agents",
-        {
-            "prompt": {"text": prompt},
-            "model": {"id": CURSOR_MODEL},
-        },
-    )
-    agent = created.get("agent") or {}
-    run = created.get("run") or {}
-    agent_id = agent.get("id")
-    run_id = run.get("id") or agent.get("latestRunId")
-    if not agent_id or not run_id:
-        raise CursorAPIError("Cursor did not return an agent run.")
-    return str(agent_id), _wait_for_run(str(agent_id), str(run_id))
+    started = time.perf_counter()
+    try:
+        created = _request(
+            "POST",
+            "/agents",
+            {
+                "prompt": {"text": prompt},
+                "model": {"id": CURSOR_MODEL},
+            },
+        )
+        agent = created.get("agent") or {}
+        run = created.get("run") or {}
+        agent_id = agent.get("id")
+        run_id = run.get("id") or agent.get("latestRunId")
+        if not agent_id or not run_id:
+            raise CursorAPIError("Cursor did not return an agent run.")
+        result = _wait_for_run(str(agent_id), str(run_id))
+        return str(agent_id), result
+    finally:
+        logger.info("Cursor create_agent finished in %.2fs", time.perf_counter() - started)
 
 
 def follow_up(agent_id: str, prompt: str) -> str:
-    created = None
-    for attempt in range(6):
-        try:
-            created = _request(
-                "POST",
-                f"/agents/{agent_id}/runs",
-                {"prompt": {"text": prompt}},
-            )
-            break
-        except CursorAPIError as exc:
-            if "409" not in str(exc) or attempt == 5:
-                raise
-            logger.info("Cursor agent %s is busy; retrying follow-up", agent_id)
-            time.sleep(2)
-    if created is None:
-        raise CursorAPIError("Cursor did not accept the follow-up.")
-    run = created.get("run") or created
-    run_id = run.get("id")
-    if not run_id:
-        raise CursorAPIError("Cursor did not return a follow-up run.")
-    return _wait_for_run(agent_id, str(run_id))
+    started = time.perf_counter()
+    try:
+        created = None
+        for attempt in range(6):
+            try:
+                created = _request(
+                    "POST",
+                    f"/agents/{agent_id}/runs",
+                    {"prompt": {"text": prompt}},
+                )
+                break
+            except CursorAPIError as exc:
+                if "409" not in str(exc) or attempt == 5:
+                    raise
+                logger.info("Cursor agent %s is busy; retrying follow-up", agent_id)
+                time.sleep(2)
+        if created is None:
+            raise CursorAPIError("Cursor did not accept the follow-up.")
+        run = created.get("run") or created
+        run_id = run.get("id")
+        if not run_id:
+            raise CursorAPIError("Cursor did not return a follow-up run.")
+        return _wait_for_run(agent_id, str(run_id))
+    finally:
+        logger.info("Cursor follow_up finished in %.2fs", time.perf_counter() - started)

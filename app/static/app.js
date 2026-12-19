@@ -13,6 +13,7 @@ function addBubble(text, kind) {
   bubble.textContent = text;
   messagesEl.appendChild(bubble);
   messagesEl.scrollTop = messagesEl.scrollHeight;
+  return bubble;
 }
 
 async function loadStatus() {
@@ -47,7 +48,9 @@ formEl.addEventListener("submit", async (event) => {
 
   addBubble(message, "user");
   inputEl.value = "";
-  inputEl.focus();
+  const thinking = addBubble("Thinking...", "thinking");
+  inputEl.disabled = true;
+  formEl.querySelector("button").disabled = true;
 
   try {
     const response = await fetch("/api/chat", {
@@ -56,6 +59,7 @@ formEl.addEventListener("submit", async (event) => {
       body: JSON.stringify({ message, session_id: sessionId }),
     });
     const data = await response.json();
+    thinking.remove();
     if (!response.ok) {
       addBubble(data.detail || "The assistant could not answer.", "error");
       return;
@@ -64,7 +68,12 @@ formEl.addEventListener("submit", async (event) => {
     localStorage.setItem("harbor-session-id", sessionId);
     addBubble(data.reply, "assistant");
   } catch (error) {
+    thinking.remove();
     addBubble("The assistant is unavailable. Check that the server is running.", "error");
+  } finally {
+    inputEl.disabled = false;
+    formEl.querySelector("button").disabled = false;
+    inputEl.focus();
   }
 });
 

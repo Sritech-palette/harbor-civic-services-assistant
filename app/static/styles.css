@@ -136,6 +136,13 @@ p {
   color: var(--warn);
 }
 
+.bubble.thinking {
+  align-self: flex-start;
+  background: var(--bot);
+  color: var(--muted);
+  font-style: italic;
+}
+
 .composer {
   display: flex;
   gap: 10px;
@@ -168,6 +175,12 @@ p {
 .composer button:hover,
 #reset-btn:hover {
   background: var(--accent-dark);
+}
+
+.composer button:disabled,
+.composer input:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
 
 @media (max-width: 860px) {

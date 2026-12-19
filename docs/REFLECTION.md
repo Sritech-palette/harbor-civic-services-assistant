@@ -2,7 +2,9 @@
 
 ## 1. Technical challenge and how it was resolved
 
-The available model key was a Cursor key, not an OpenAI chat key. The official Cursor Python SDK did not run cleanly on this Windows machine: the sync client failed while waiting on a pipe, and the async client could not finish a run. The app now calls the Cursor Cloud Agents REST API from `app/cursor_api.py` with the system SSL context. A follow-up can return HTTP 409 while the previous run is still active, so `follow_up()` retries that busy response.
+Initially, I planned to use the Anthropic Claude API, but paid credit requirements and intermittent server congestion across free-tier alternatives made it unreliable for consistent testing. I pivoted to the Cursor Cloud Agents API (via app/cursor_api.py) using a swappable adapter pattern (app/llm.py) that also supports any OpenAI-compatible endpoint. While the Cursor API reliably handles tool calling and responses, it introduces noticeable latency per turn—something I would address in production by switching to a low-latency direct provider (e.g., streaming responses over an OpenAI-compatible or local API) with caching and timeout fallbacks.
+
+The official Cursor Python SDK also did not run cleanly on this Windows machine: the sync client failed while waiting on a pipe, and the async client could not finish a run. The app now calls the Cursor Cloud Agents REST API from `app/cursor_api.py` with the system SSL context. A follow-up can return HTTP 409 while the previous run is still active, so `follow_up()` retries that busy response.
 
 ## 2. Approach considered and not used
 
@@ -20,7 +22,7 @@ On 19 December 2026, `tests/test_rules.py` failed because it used Saturday 19 De
 
 - Save conversation history outside process memory, so a restart does not drop the chat.
 - Add a phone number or ID for customers who share a full name.
-- Use a chat-completions model instead of the Cloud Agents API, which is slower for a live desk.
+- Switch to a low-latency direct provider, with streaming, caching, and timeout fallbacks. The Cursor Cloud Agents API works, but each turn is slow.
 - Put the staff handoff on a real queue, with a person who can finish the request.
 - Add authentication before any appointment lookup, and keep API keys only in the server environment.
 - Run the app behind HTTPS and keep SQLite backups. The current database file is local and is not committed.
