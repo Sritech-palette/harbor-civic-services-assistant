@@ -26,3 +26,7 @@ On 19 December 2026, `tests/test_rules.py` failed because it used Saturday 19 De
 - Put the staff handoff on a real queue, with a person who can finish the request.
 - Add authentication before any appointment lookup, and keep API keys only in the server environment.
 - Run the app behind HTTPS and keep SQLite backups. The current database file is local and is not committed.
+
+## Swapping LLM Providers
+
+Because `app/llm.py` uses a swappable adapter pattern, the assistant can run with either the Cursor Cloud Agents API (`CURSOR_API_KEY`) or any OpenAI-compatible provider (`LLM_API_KEY`). Changing the underlying model does **not** affect core correctness or safety all business rules (BR-01 through BR-11, past-date checks, overlap prevention, eligibility enforcement, confirmation gates, and SQLite transactions) are enforced deterministically in Python code. What may vary across models is **response latency** (direct OpenAI-compatible APIs are typically faster than the Cursor Cloud Agents API), **conversational tone**, and **tool-calling accuracy** on ambiguous or multi-action turns.
